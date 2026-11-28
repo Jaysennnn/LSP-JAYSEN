@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-labelledby="title description">
+  <title id="title">Denah ilustrasi parkir digital</title>
+  <desc id="description">Enam slot parkir pada dua lajur di area parkir bertingkat.</desc>
+  <rect width="960" height="520" rx="28" fill="#e8f4ee"/>
+  <rect x="34" y="34" width="892" height="452" rx="22" fill="#fff" stroke="#bfd7ca" stroke-width="4"/>
+  <path d="M66 260h828" stroke="#d7e3dc" stroke-width="8" stroke-dasharray="18 15"/>
+  <text x="72" y="80" fill="#176b51" font-family="Arial,sans-serif" font-size="26" font-weight="700">LANTAI 1 · UTARA</text>
+  <text x="72" y="310" fill="#176b51" font-family="Arial,sans-serif" font-size="26" font-weight="700">LANTAI 1 · SELATAN &amp; LANTAI 2</text>
+  <g font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">
+    <g transform="translate(78 112)"><rect width="230" height="112" rx="16" fill="#d4eddf" stroke="#4d9b72" stroke-width="3"/><path d="M75 26h80l22 24v42H53V50z" fill="#fff" stroke="#176b51" stroke-width="4"/><text x="115" y="103" font-size="20" fill="#174b38">A-01</text></g>
+    <g transform="translate(365 112)"><rect width="230" height="112" rx="16" fill="#d4eddf" stroke="#4d9b72" stroke-width="3"/><path d="M75 26h80l22 24v42H53V50z" fill="#fff" stroke="#176b51" stroke-width="4"/><text x="115" y="103" font-size="20" fill="#174b38">A-02</text></g>
+    <g transform="translate(652 112)"><rect width="230" height="112" rx="16" fill="#d4eddf" stroke="#4d9b72" stroke-width="3"/><path d="M75 26h80l22 24v42H53V50z" fill="#fff" stroke="#176b51" stroke-width="4"/><text x="115" y="103" font-size="20" fill="#174b38">B-01</text></g>
+    <g transform="translate(78 348)"><rect width="230" height="112" rx="16" fill="#e6eefb" stroke="#7392c5" stroke-width="3"/><path d="M75 26h80l22 24v42H53V50z" fill="#fff" stroke="#355a91" stroke-width="4"/><text x="115" y="103" font-size="20" fill="#294a7a">B-02</text></g>
+    <g transform="translate(365 348)"><rect width="230" height="112" rx="16" fill="#e6eefb" stroke="#7392c5" stroke-width="3"/><path d="M75 26h80l22 24v42H53V50z" fill="#fff" stroke="#355a91" stroke-width="4"/><text x="115" y="103" font-size="20" fill="#294a7a">C-01</text></g>
+    <g transform="translate(652 348)"><rect width="230" height="112" rx="16" fill="#e6eefb" stroke="#7392c5" stroke-width="3"/><path d="M75 26h80l22 24v42H53V50z" fill="#fff" stroke="#355a91" stroke-width="4"/><text x="115" y="103" font-size="20" fill="#294a7a">C-02</text></g>
+  </g>
+</svg>
