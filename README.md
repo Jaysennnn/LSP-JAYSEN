@@ -2,6 +2,17 @@
 
 Aplikasi full-stack pemesanan slot parkir untuk uji kompetensi Web Developer LSP Universitas Multi Data Palembang. Pengguna mendaftar, menunggu verifikasi, mengajukan jadwal parkir, dan mengirim konfirmasi pembayaran. Admin memverifikasi akun, pesanan, dan pembayaran serta mengelola pengumuman.
 
+## Use case
+
+![Use case diagram Sistem Parkir Digital](/use-case-diagram.png)
+
+| Aktor | Use case |
+| --- | --- |
+| Pengguna Parkir | Login, mendaftar akun, melihat status pendaftaran akun, memesan slot parkir, melihat status pemesanan slot parkir, mengonfirmasi pembayaran, dan melihat pengumuman. |
+| Admin | Login, memverifikasi pendaftaran akun, memverifikasi pemesanan slot parkir, memverifikasi pembayaran, serta menambah, mengubah, atau menghapus pengumuman. |
+
+Use case login digunakan bersama oleh Pengguna Parkir dan Admin. Pengguna hanya dapat memesan slot setelah pendaftaran akun disetujui, sedangkan setiap pemesanan dan pembayaran menunggu keputusan verifikasi dari Admin.
+
 ## Teknologi dan dependensi
 
 | Komponen | Versi / fungsi |
