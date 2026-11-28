@@ -4,7 +4,7 @@ Aplikasi full-stack pemesanan slot parkir untuk uji kompetensi Web Developer LSP
 
 ## Use case
 
-![Use case diagram Sistem Parkir Digital](/use-case-diagram.png)
+![Use case diagram Sistem Parkir Digital](public/use-case-diagram.png)
 
 | Aktor | Use case |
 | --- | --- |
