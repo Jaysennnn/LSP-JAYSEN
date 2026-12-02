@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\ParkingSlot;
 use App\Models\Payment;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,14 +17,124 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'section' => ['nullable', 'in:dashboard,accounts,bookings,payments,announcements,slots'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:pending,approved,rejected'],
+            'method' => ['nullable', 'in:transfer,e-wallet,tunai'],
+            'slot' => ['nullable', 'integer', 'exists:parking_slots,id'],
+        ]);
+        $activeSection = $validated['section'] ?? 'dashboard';
+        $filters = [
+            'search' => trim($validated['search'] ?? ''),
+            'status' => $validated['status'] ?? '',
+            'method' => $validated['method'] ?? '',
+        ];
+        $searchPattern = '%'.$filters['search'].'%';
+        $sectionData = [];
+
+        if ($activeSection === 'dashboard') {
+            $sectionData['overview'] = [
+                'pendingAccounts' => User::query()->where('role', 'user')->where('account_status', 'pending')->count(),
+                'pendingBookings' => Booking::query()->where('status', 'pending')->count(),
+                'pendingPayments' => Payment::query()->where('status', 'pending')->count(),
+                'activeSlots' => ParkingSlot::query()->where('is_active', true)->count(),
+                'totalSlots' => ParkingSlot::query()->count(),
+                'announcements' => Announcement::query()->count(),
+            ];
+        } elseif ($activeSection === 'accounts') {
+            $users = User::query()->where('role', 'user');
+
+            if ($filters['search'] !== '') {
+                $users->where(function (Builder $query) use ($searchPattern): void {
+                    $query->where('name', 'like', $searchPattern)
+                        ->orWhere('email', 'like', $searchPattern);
+                });
+            }
+
+            if ($filters['status'] !== '') {
+                $users->where('account_status', $filters['status']);
+            }
+
+            $sectionData['users'] = $users->latest()->paginate(15)->withQueryString();
+        } elseif ($activeSection === 'bookings') {
+            $bookings = Booking::query()->with(['user', 'parkingSlot', 'payment']);
+
+            if ($filters['search'] !== '') {
+                $bookings->where(function (Builder $query) use ($searchPattern): void {
+                    $query->where('ticket_number', 'like', $searchPattern)
+                        ->orWhereHas('user', function (Builder $userQuery) use ($searchPattern): void {
+                            $userQuery->where('name', 'like', $searchPattern)
+                                ->orWhere('email', 'like', $searchPattern);
+                        })
+                        ->orWhereHas('parkingSlot', function (Builder $slotQuery) use ($searchPattern): void {
+                            $slotQuery->where('code', 'like', $searchPattern)
+                                ->orWhere('area', 'like', $searchPattern);
+                        });
+                });
+            }
+
+            if ($filters['status'] !== '') {
+                $bookings->where('status', $filters['status']);
+            }
+
+            $sectionData['bookings'] = $bookings->latest()->paginate(15)->withQueryString();
+        } elseif ($activeSection === 'payments') {
+            $payments = Payment::query()->with(['booking.user', 'booking.parkingSlot']);
+
+            if ($filters['search'] !== '') {
+                $payments->where(function (Builder $query) use ($searchPattern): void {
+                    $query->where('reference', 'like', $searchPattern)
+                        ->orWhereHas('booking', function (Builder $bookingQuery) use ($searchPattern): void {
+                            $bookingQuery->where('ticket_number', 'like', $searchPattern)
+                                ->orWhereHas('user', function (Builder $userQuery) use ($searchPattern): void {
+                                    $userQuery->where('name', 'like', $searchPattern)
+                                        ->orWhere('email', 'like', $searchPattern);
+                                });
+                        });
+                });
+            }
+
+            if ($filters['status'] !== '') {
+                $payments->where('status', $filters['status']);
+            }
+
+            if ($filters['method'] !== '') {
+                $payments->where('method', $filters['method']);
+            }
+
+            $sectionData['payments'] = $payments->latest()->paginate(15)->withQueryString();
+        } elseif ($activeSection === 'announcements') {
+            $announcements = Announcement::query()->with('author');
+
+            if ($filters['search'] !== '') {
+                $announcements->where(function (Builder $query) use ($searchPattern): void {
+                    $query->where('title', 'like', $searchPattern)
+                        ->orWhere('body', 'like', $searchPattern);
+                });
+            }
+
+            $sectionData['announcements'] = $announcements->latest()->paginate(15)->withQueryString();
+        } else {
+            $sectionData['slots'] = ParkingSlot::query()->withCount('bookings')->orderBy('code')->get();
+
+            if (isset($validated['slot'])) {
+                $selectedSlot = ParkingSlot::query()->findOrFail($validated['slot']);
+                $sectionData['selectedSlot'] = $selectedSlot;
+                $sectionData['slotBookings'] = $selectedSlot->bookings()
+                    ->with(['user', 'payment'])
+                    ->latest()
+                    ->paginate(15)
+                    ->withQueryString();
+            }
+        }
+
         return view('admin.dashboard', [
-            'users' => User::query()->where('role', 'user')->latest()->get(),
-            'bookings' => Booking::query()->with(['user', 'parkingSlot', 'payment'])->latest()->get(),
-            'payments' => Payment::query()->with(['booking.user', 'booking.parkingSlot'])->latest()->get(),
-            'announcements' => Announcement::query()->with('author')->latest()->get(),
-            'slots' => ParkingSlot::query()->orderBy('code')->get(),
+            'activeSection' => $activeSection,
+            'filters' => $filters,
+            ...$sectionData,
         ]);
     }
 
@@ -133,12 +244,11 @@ class AdminController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'body' => ['required', 'string', 'max:5000'],
-            'is_published' => ['nullable', 'boolean'],
         ]);
 
         $request->user()->announcements()->create([
             ...$validated,
-            'is_published' => $request->boolean('is_published'),
+            'is_published' => true,
         ]);
 
         return back()->with('success', 'Pengumuman berhasil ditambahkan.');
@@ -149,12 +259,11 @@ class AdminController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'body' => ['required', 'string', 'max:5000'],
-            'is_published' => ['nullable', 'boolean'],
         ]);
 
         $announcement->update([
             ...$validated,
-            'is_published' => $request->boolean('is_published'),
+            'is_published' => true,
         ]);
 
         return back()->with('success', 'Pengumuman berhasil diperbarui.');

@@ -64,5 +64,8 @@ class DatabaseSeeder extends Seeder
                 'is_published' => true,
             ],
         );
+
+        $this->call(AnnouncementSeeder::class);
+        $this->call(AdminManagementDemoSeeder::class);
     }
 }

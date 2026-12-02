@@ -1,6 +1,6 @@
 # Sistem Parkir Digital
 
-Aplikasi full-stack pemesanan slot parkir untuk uji kompetensi Web Developer LSP Universitas Multi Data Palembang. Pengguna mendaftar, menunggu verifikasi, mengajukan jadwal parkir, dan mengirim konfirmasi pembayaran. Admin memverifikasi akun, pesanan, dan pembayaran serta mengelola pengumuman.
+Aplikasi full-stack pemesanan slot parkir untuk uji kompetensi Web Developer LSP Universitas Multi Data Palembang. Pengguna mendaftar, menunggu verifikasi, mengajukan jadwal parkir, dan mengirim konfirmasi pembayaran. Lima pengumuman terbaru dapat dibaca dari beranda tanpa login. Admin mendapat ringkasan aktivitas, memverifikasi akun, pesanan, dan pembayaran, serta mengelola pengumuman.
 
 ## Use case
 
@@ -9,7 +9,7 @@ Aplikasi full-stack pemesanan slot parkir untuk uji kompetensi Web Developer LSP
 | Aktor | Use case |
 | --- | --- |
 | Pengguna Parkir | Login, mendaftar akun, melihat status pendaftaran akun, memesan slot parkir, melihat status pemesanan slot parkir, mengonfirmasi pembayaran, dan melihat pengumuman. |
-| Admin | Login, memverifikasi pendaftaran akun, memverifikasi pemesanan slot parkir, memverifikasi pembayaran, serta menambah, mengubah, atau menghapus pengumuman. |
+| Admin | Login, melihat ringkasan aktivitas, memverifikasi pendaftaran akun dan pemesanan, memverifikasi pembayaran, melihat referensi slot parkir, serta mengelola pengumuman. |
 
 Use case login digunakan bersama oleh Pengguna Parkir dan Admin. Pengguna hanya dapat memesan slot setelah pendaftaran akun disetujui, sedangkan setiap pemesanan dan pembayaran menunggu keputusan verifikasi dari Admin.
 
@@ -65,12 +65,14 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Jangan commit `.env`; kredensial database tidak boleh dibagikan. Migrasikan tabel dan isi akun/slot demo:
+Jangan commit `.env`; kredensial database tidak boleh dibagikan. Migrasikan tabel dan isi akun, slot, serta data demo panel admin:
 
 ```bash
 php artisan migrate --seed
 php artisan serve
 ```
+
+Seeder demo menambahkan 50 akun, 50 pemesanan untuk verifikasi, 50 pemesanan pendukung pembayaran yang sudah disetujui, 50 pembayaran, dan 50 pengumuman contoh yang dapat dilihat pengguna.
 
 Buka `http://127.0.0.1:8000`. Bootstrap dimuat dari CDN, tetapi denah SVG dan video MP4 demo disimpan di `public/` sehingga konten multimedia tetap tersedia secara lokal.
 
@@ -102,11 +104,11 @@ Akun dan kata sandi di atas hanya untuk demonstrasi lokal. Ganti sebelum dipakai
 
 ### Admin
 
-1. Masuk dengan akun admin dan buka **Panel Admin**.
-2. Putuskan pendaftaran pengguna.
-3. Tinjau slot/jadwal. Jika rentang waktunya bentrok dengan pesanan yang telah disetujui, persetujuan ditolak sementara dengan pesan yang menjelaskan penyebab; pesanan tetap `pending` agar admin dapat menolaknya atau meminta jadwal baru.
-4. Tinjau metode dan referensi pembayaran, lalu terima/tolak.
-5. Tambah, lihat, ubah, sembunyikan/tampilkan, dan hapus pengumuman.
+1. Masuk dengan akun admin untuk membuka Dashboard dan melihat ringkasan yang menunggu tindakan.
+2. Putuskan pendaftaran pengguna dan pemesanan parkir. Jika jadwal bentrok dengan pesanan yang telah disetujui, sistem menolak persetujuan dan memberi alasan.
+3. Tinjau metode dan referensi pembayaran, lalu terima/tolak.
+4. Pilih slot parkir untuk melihat riwayat pemesanan, tiket, jadwal, pengguna, serta status pembayaran.
+5. Tambah, cari, ubah, dan hapus pengumuman.
 
 ## Rancangan data
 
@@ -116,7 +118,7 @@ Akun dan kata sandi di atas hanya untuk demonstrasi lokal. Ganti sebelum dipakai
 | `parking_slots` | Data slot, area, tarif per jam, dan status aktif. |
 | `bookings` | Milik satu `user` dan satu `parking_slot`; menyimpan nomor tiket unik, waktu, nilai tarif saat pemesanan, status, dan catatan admin. |
 | `payments` | Satu konfirmasi per `booking` (unik); menyimpan nilai, metode, referensi tiket, lokasi berkas bukti privat (opsional untuk tunai), status, dan catatan admin. |
-| `announcements` | Dibuat oleh `user` berperan admin; hanya yang terbit terlihat oleh pengguna. |
+| `announcements` | Dibuat oleh `user` berperan admin dan terlihat oleh semua pengguna. |
 
 Status akun, pemesanan, dan pembayaran terpisah: masing-masing `pending/approved/rejected`. Relasi Eloquent ada pada `app/Models/`.
 

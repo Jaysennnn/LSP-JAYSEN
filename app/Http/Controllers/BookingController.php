@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\ParkingSlot;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 use RuntimeException;
 use Throwable;
 
@@ -63,7 +65,29 @@ class BookingController extends Controller
             return $booking;
         });
 
-        return redirect()->route('dashboard')->with('success', 'Tiket '.$booking->ticket_number.' berhasil dibuat. Tunggu verifikasi admin sebelum melakukan pembayaran.');
+        return redirect()->route('bookings.waiting', $booking);
+    }
+
+    public function waiting(Request $request, Booking $booking): View|RedirectResponse
+    {
+        abort_unless($booking->user_id === $request->user()->id, 404);
+
+        if ($booking->status === 'approved') {
+            return redirect()->route('dashboard', ['section' => 'payments']);
+        }
+
+        if ($booking->status === 'rejected') {
+            return redirect()->route('dashboard', ['section' => 'history']);
+        }
+
+        return view('booking-waiting', ['booking' => $booking]);
+    }
+
+    public function status(Request $request, Booking $booking): JsonResponse
+    {
+        abort_unless($booking->user_id === $request->user()->id, 404);
+
+        return response()->json(['status' => $booking->status]);
     }
 
     public function submitPayment(Request $request, Booking $booking): RedirectResponse
